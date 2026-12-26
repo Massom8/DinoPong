@@ -15,3 +15,15 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: dino-pong-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+  web:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o '*.zip'
+      - run: if [ -f config.js ]; then cp config.js app/src/main/assets/; fi
+      - run: curl -fL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o app/src/main/assets/three.min.js
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: app/src/main/assets }
+      - uses: actions/deploy-pages@v4
