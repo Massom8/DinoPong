@@ -1,0 +1,15 @@
+name: Match server
+on:
+  workflow_dispatch:
+  push:
+    paths: ['dino-pong-android.zip', '.github/workflows/match.yml']
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o dino-pong-android.zip match-worker.js wrangler.jsonc
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
