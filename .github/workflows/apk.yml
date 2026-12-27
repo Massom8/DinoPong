@@ -6,6 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o '*.zip'
+      - run: echo "window.BUILD=${{ github.run_number }};" > app/src/main/assets/version.js
       - run: if [ -f config.js ]; then cp config.js app/src/main/assets/; fi
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
@@ -22,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o '*.zip'
+      - run: echo "window.BUILD=${{ github.run_number }};" > app/src/main/assets/version.js
       - run: if [ -f config.js ]; then cp config.js app/src/main/assets/; fi
       - run: curl -fL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o app/src/main/assets/three.min.js
       - uses: actions/upload-pages-artifact@v3
@@ -33,8 +35,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: 7z x -y dino-pong-android.zip
+      - run: echo "window.BUILD=${{ github.run_number }};" > app/src/main/assets/version.js
       - run: if [ -f config.js ]; then cp config.js app/src/main/assets/; fi
       - run: curl -fL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o app/src/main/assets/three.min.js
       - run: cp -r app/src/main/assets windows/web && cd windows && npm install && npx electron-builder --win --publish never
       - uses: actions/upload-artifact@v4
         with: { name: dino-pong-windows, path: windows/dist/*.exe }
+  release:
+    needs: [apk, windows]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - run: gh release create "v${{ github.run_number }}" *.apk *.exe --repo "$GITHUB_REPOSITORY" --title "DinoPong ${{ github.run_number }}" --latest
+        env: { GH_TOKEN: '${{ github.token }}' }
