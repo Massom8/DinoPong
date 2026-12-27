@@ -9,7 +9,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o dino-pong-android.zip match-worker.js wrangler.jsonc
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
       - uses: cloudflare/wrangler-action@v3
         with:
+          wranglerVersion: '4'
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
