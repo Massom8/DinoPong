@@ -26,6 +26,8 @@ jobs:
       - run: echo "window.BUILD=${{ github.run_number }};" > app/src/main/assets/version.js
       - run: if [ -f config.js ]; then cp config.js app/src/main/assets/; fi
       - run: curl -fL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o app/src/main/assets/three.min.js
+      - run: python3 gifts.py
+        env: { BOT_TOKEN: '${{ secrets.TELEGRAM_BOT_TOKEN }}' }
       - run: python3 manifest.py ${{ github.run_number }}
       - uses: actions/upload-pages-artifact@v3
         with: { path: app/src/main/assets }
